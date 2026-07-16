@@ -1,4 +1,5 @@
 ﻿using ConsoleBankAccountManagementSystem.Enums;
+using ConsoleBankAccountManagementSystem.Exceptions;
 
 namespace ConsoleBankAccountManagementSystem.Models
 {
@@ -38,6 +39,56 @@ namespace ConsoleBankAccountManagementSystem.Models
             AccountType = accountType;
             IsActive = true;
             CreatedAt = DateTime.Now;
+        }
+        public void Deposit(decimal amount)
+        {
+            ValidateAmount(amount);
+            EnsureActive();
+            Balance += amount;
+        }
+        public void Withdraw(decimal amount)
+        {
+            ValidateAmount(amount);
+            EnsureActive();
+            if (Balance < amount)
+            {
+                throw new InsufficientBalanceException(Balance, amount);
+            }
+            Balance -= amount;
+        }
+        public void TransferTo(Account targetAccount, decimal amount)
+        {
+            if (targetAccount == null)
+            {
+                throw new ArgumentNullException(nameof(targetAccount));
+            }
+            if (Id == targetAccount.Id)
+            {
+                throw new InvalidOperationException("Kaynak ve hedef hesap aynı olamaz");
+            }
+            ValidateAmount(amount);
+            EnsureActive();
+            targetAccount.EnsureActive();
+            if (Balance < amount)
+            {
+                throw new InsufficientBalanceException(Balance, amount);
+            }
+            Balance -= amount;
+            targetAccount.Balance += amount;
+        }
+        private static void ValidateAmount(decimal amount)
+        {
+            if (amount <= 0m)
+            {
+                throw new ArgumentOutOfRangeException(nameof(amount), "İşlem miktarı sıfırdan büyük olmalıdır.");
+            }
+        }
+        private void EnsureActive()
+        {
+            if (!IsActive)
+            {
+                throw new InvalidOperationException("Kapalı hesapta para işlemi yapılamaz.");
+            }
         }
     }
 }

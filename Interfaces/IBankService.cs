@@ -9,6 +9,9 @@ namespace ConsoleBankAccountManagementSystem.Interfaces
         Account? GetAccountByNumber(string accountNumber);
         IReadOnlyCollection<Account> GetAllAccounts();
        
+        void Deposit(string accountNumber, decimal amount);
+        void Withdraw(string accountNumber, decimal amount);
+        void Transfer(string sourceAccountNumber, string targetAccountNumber, decimal amount);
 
         
     }
