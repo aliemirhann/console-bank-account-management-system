@@ -1,4 +1,5 @@
-﻿using ConsoleBankAccountManagementSystem.Enums;
+﻿using System.Security.Cryptography.X509Certificates;
+using ConsoleBankAccountManagementSystem.Enums;
 using ConsoleBankAccountManagementSystem.Exceptions;
 
 namespace ConsoleBankAccountManagementSystem.Models
@@ -64,8 +65,10 @@ namespace ConsoleBankAccountManagementSystem.Models
             }
             if (Id == targetAccount.Id)
             {
-                throw new InvalidOperationException("Kaynak ve hedef hesap aynı olamaz");
-            }
+                throw new InvalidOperationException("Kaynak ve hedef hesap aynı olamaz. ");
+            } 
+        
+        
             ValidateAmount(amount);
             EnsureActive();
             targetAccount.EnsureActive();
@@ -75,6 +78,15 @@ namespace ConsoleBankAccountManagementSystem.Models
             }
             Balance -= amount;
             targetAccount.Balance += amount;
+        }
+        public void Close()
+        {
+            EnsureActive();
+            if (Balance != 0m)
+            {
+                throw new InvalidOperationException("Bakiyesi sıfır olmayan hesap kapatılamaz.");
+            }
+            IsActive = false;
         }
         private static void ValidateAmount(decimal amount)
         {
@@ -87,7 +99,7 @@ namespace ConsoleBankAccountManagementSystem.Models
         {
             if (!IsActive)
             {
-                throw new InvalidOperationException("Kapalı hesapta para işlemi yapılamaz.");
+                throw new InvalidOperationException("Kapalı hesap üzerinde işlem yapılamaz.");
             }
         }
     }

@@ -2,6 +2,7 @@
 using ConsoleBankAccountManagementSystem.Interfaces;
 using ConsoleBankAccountManagementSystem.Enums;
 using ConsoleBankAccountManagementSystem.Helpers;
+using System.Threading.Tasks.Dataflow;
 
 
 namespace ConsoleBankAccountManagementSystem.Services
@@ -42,6 +43,7 @@ namespace ConsoleBankAccountManagementSystem.Services
             return account;
         }
 
+
         public IReadOnlyCollection<Account> GetAllAccounts()
         {
             return _accounts.Values;
@@ -69,7 +71,51 @@ namespace ConsoleBankAccountManagementSystem.Services
             Transaction transferIn = new Transaction(targetAccount.Id, TransactionType.TransferIn, amount, targetAccount.Balance, $"Kaynak hesap: {sourceAccount.AccountNumber}");
             _transactions.Add(transferOut);
             _transactions.Add(transferIn);
-        
+
+        }
+        public void CloseAccount(string accountNumber)
+        {
+            Account account = GetRequiredAccount(accountNumber);
+            account.Close();
+        }
+        public IReadOnlyCollection<Transaction> GetTransactionHistory(string accountNumber, TransactionType? transactionType = null, DateTime? startDate = null, DateTime? endDate = null)
+        {
+            Account account = GetRequiredAccount(accountNumber);
+            if (startDate.HasValue && endDate.HasValue && startDate.Value.Date > endDate.Value.Date)
+            {
+                throw new ArgumentException("Başlangıç tarihi bitiş tarihinden sonra olamaz.");
+            }
+            IEnumerable<Transaction> query = _transactions.Where(transaction => transaction.AccoundId == account.Id);
+            if (transactionType.HasValue)
+            {
+                query = query.Where(transaction => transaction.Type == transactionType.Value);
+            }
+            if (startDate.HasValue)
+            {
+                query = query.Where(transaction => transaction.Date.Date >= startDate.Value.Date);
+            }
+            if (endDate.HasValue)
+            {
+                query = query.Where(transaction => transaction.Date.Date <= endDate.Value.Date);
+            }
+            return query.OrderByDescending(transaction => transaction.Date).ToList();
+        }
+        public IReadOnlyCollection<Account> FilterAccounts(AccountType? accountType = null, bool? isActive = null)
+        {
+            if (accountType.HasValue && !Enum.IsDefined(typeof(AccountType), accountType.Value))
+            {
+                throw new ArgumentException("Geçersiz hesap türü", nameof(accountType));
+            }
+            IEnumerable<Account> query = _accounts.Values;
+            if (accountType.HasValue)
+            {
+                query = query.Where(account => account.AccountType == accountType.Value);
+            }
+            if (isActive.HasValue)
+            {
+                query = query.Where(account => account.IsActive == isActive.Value);
+            }
+            return query.OrderBy(account => account.AccountNumber).ToList();
         }
         private Account GetRequiredAccount(string accountNumber)
         {
