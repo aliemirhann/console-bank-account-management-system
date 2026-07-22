@@ -15,6 +15,7 @@ namespace ConsoleBankAccountManagementSystem.Interfaces
         void CloseAccount(string accountNumber);
         IReadOnlyCollection<Transaction> GetTransactionHistory(string accountNumber, TransactionType? transactionType = null, DateTime? startDate = null, DateTime? endDate = null);
         IReadOnlyCollection<Account> FilterAccounts(AccountType? accountType = null, bool? isActive = null);
+        BankStatistics GetBankStatistics();
 
     }
 }

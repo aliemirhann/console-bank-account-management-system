@@ -117,6 +117,29 @@ namespace ConsoleBankAccountManagementSystem.Services
             }
             return query.OrderBy(account => account.AccountNumber).ToList();
         }
+        public BankStatistics GetBankStatistics()
+        {
+            List<Account> accounts = _accounts.Values.ToList();
+            int totalAccountCount = accounts.Count;
+            decimal totalBalance = accounts.Sum(account => account.Balance);
+            decimal averageBalance = totalAccountCount == 0 ? 0m : accounts.Average(account => account.Balance);
+            Dictionary<AccountType, int> accountTypeCounts = Enum.GetValues<AccountType>().ToDictionary(
+                accountType => accountType, accountType => accounts.Count(account => account.AccountType == accountType));
+            int totalTransactionCount = _transactions.Count;
+            Dictionary<TransactionType, int> transactionTypeCounts = Enum.GetValues<TransactionType>().ToDictionary(
+                transactionType => transactionType, transactionType => _transactions.Count(transaction => transaction.Type == transactionType));
+            Account? highestBalanceAccount = accounts.OrderByDescending(account => account.Balance).FirstOrDefault();
+            return new BankStatistics
+            {
+                TotalAccountCount = totalAccountCount,
+                TotalBalance = totalBalance,
+                AverageBalance = averageBalance,
+                AccountTypeCounts = accountTypeCounts,
+                TotalTransactionCount = totalTransactionCount,
+                TransactionTypeCounts = transactionTypeCounts,
+                HighestBalanceAccount = highestBalanceAccount
+            };
+        }
         private Account GetRequiredAccount(string accountNumber)
         {
             Account? account = GetAccountByNumber(accountNumber);
