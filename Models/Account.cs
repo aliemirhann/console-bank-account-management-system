@@ -66,9 +66,7 @@ namespace ConsoleBankAccountManagementSystem.Models
             if (Id == targetAccount.Id)
             {
                 throw new InvalidOperationException("Kaynak ve hedef hesap aynı olamaz. ");
-            } 
-        
-        
+            }
             ValidateAmount(amount);
             EnsureActive();
             targetAccount.EnsureActive();
